@@ -1,14 +1,13 @@
 
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Web AR体験版（ブラウザで開いてください）</title>
+    <title>Web AR体験</title>
 
-    <!-- model-viewerを読み込む -->
     <script type="module"
         src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js">
     </script>
@@ -26,51 +25,201 @@
             font-size: 24px;
         }
 
+        .container {
+            max-width: 600px;
+            margin: auto;
+        }
+
         model-viewer {
             width: 100%;
-            height: 65vh;
-            background-color: #ffffff;
+            height: 55vh;
+            min-height: 300px;
+            background: white;
             border-radius: 15px;
         }
 
-        .description {
-            margin: 15px;
+        select, button {
+            padding: 12px 18px;
+            margin: 6px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        select {
+            background: white;
+            border: 1px solid #ccc;
         }
 
         button {
             background: #2675e8;
             color: white;
-            border: none;
-            padding: 15px 30px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        .info {
+            background: white;
+            padding: 15px;
+            margin-top: 15px;
             border-radius: 10px;
-            font-size: 16px;
+            text-align: left;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .ar-button {
+            position: absolute;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
         }
     </style>
 </head>
 
 <body>
 
-    <h1>Web AR体験版</h1>
+<div class="container">
 
-    <p class="description">
-        3Dモデルを回転させたり、ARで現実空間に配置してみよう！
-    </p>
+    <h1>Web AR体験</h1>
 
+    <p>好きな3Dモデルを選択してください。</p>
+
+    <!-- モデル選択 -->
+    <select id="modelSelect">
+        <option value="astronaut">宇宙飛行士</option>
+        <option value="robot">ロボット</option>
+    </select>
+
+    <!-- 3Dモデル表示 -->
     <model-viewer
+        id="viewer"
         src="https://modelviewer.dev/shared-assets/models/Astronaut.glb"
-        alt="宇宙飛行士の3Dモデル"
+        alt="宇宙飛行士"
         ar
         ar-modes="webxr scene-viewer quick-look"
+        ar-placement="floor"
         ar-scale="auto"
         camera-controls
         auto-rotate
         shadow-intensity="1">
 
-        <button slot="ar-button">
-            ARで写真を撮る
+        <button slot="ar-button" class="ar-button">
+            ARで見る
         </button>
 
     </model-viewer>
+
+    <!-- 操作ボタン -->
+    <div>
+        <button id="infoButton">詳細を見る</button>
+        <button id="animationButton" disabled>
+            アニメーション再生
+        </button>
+    </div>
+
+    <!-- 説明表示 -->
+    <div id="infoPanel" class="info hidden">
+        <h3 id="modelName">宇宙飛行士</h3>
+        <p id="modelDescription">
+            宇宙飛行士の3Dモデルです。
+            AR機能を使って現実空間に配置できます。
+        </p>
+    </div>
+
+</div>
+
+<script>
+    const viewer = document.getElementById("viewer");
+    const modelSelect = document.getElementById("modelSelect");
+    const infoButton = document.getElementById("infoButton");
+    const animationButton = document.getElementById("animationButton");
+
+    const infoPanel = document.getElementById("infoPanel");
+    const modelName = document.getElementById("modelName");
+    const modelDescription = document.getElementById("modelDescription");
+
+    // モデル情報
+    const models = {
+        astronaut: {
+            name: "宇宙飛行士",
+            src: "https://modelviewer.dev/shared-assets/models/Astronaut.glb",
+            description: "宇宙飛行士の3Dモデルです。現実空間に配置して大きさや角度を確認してみましょう。",
+            animated: false
+        },
+
+        robot: {
+            name: "ロボット",
+            src: "https://modelviewer.dev/shared-assets/models/RobotExpressive.glb",
+            description: "アニメーションに対応したロボットです。手を振ったり、踊ったりする動作を楽しめます。",
+            animated: true
+        }
+    };
+
+    // モデル変更
+    modelSelect.addEventListener("change", () => {
+
+        const selected = models[modelSelect.value];
+
+        viewer.removeAttribute("autoplay");
+        animationButton.disabled = true;
+        animationButton.textContent = "アニメーション再生";
+
+        viewer.src = selected.src;
+        viewer.alt = selected.name;
+
+        if (selected.animated) {
+            viewer.setAttribute("autoplay", "");
+        }
+
+        modelName.textContent = selected.name;
+        modelDescription.textContent = selected.description;
+
+        infoPanel.classList.add("hidden");
+        infoButton.textContent = "詳細を見る";
+    });
+
+    // モデル読み込み完了
+    viewer.addEventListener("load", () => {
+
+        const hasAnimation = viewer.availableAnimations.length > 0;
+
+        animationButton.disabled = !hasAnimation;
+
+        animationButton.textContent =
+            viewer.paused ? "アニメーション再生" : "一時停止";
+    });
+
+    // 説明表示・非表示
+    infoButton.addEventListener("click", () => {
+
+        infoPanel.classList.toggle("hidden");
+
+        infoButton.textContent =
+            infoPanel.classList.contains("hidden")
+                ? "詳細を見る"
+                : "説明を閉じる";
+    });
+
+    // アニメーション再生・一時停止
+    animationButton.addEventListener("click", () => {
+
+        if (viewer.paused) {
+            viewer.play();
+            animationButton.textContent = "一時停止";
+        } else {
+            viewer.pause();
+            animationButton.textContent = "アニメーション再生";
+        }
+    });
+
+</script>
 
 </body>
 </html>
