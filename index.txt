@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>初めてのWeb AR</title>
+
+    <!-- model-viewerを読み込む -->
+    <script type="module"
+        src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js">
+    </script>
+
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            background: #f2f2f2;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 24px;
+        }
+
+        model-viewer {
+            width: 100%;
+            height: 65vh;
+            background-color: #ffffff;
+            border-radius: 15px;
+        }
+
+        .description {
+            margin: 15px;
+        }
+
+        button {
+            background: #2675e8;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Web AR体験</h1>
+
+    <p class="description">
+        3Dモデルを回転させたり、ARで配置してみよう！
+    </p>
+
+    <model-viewer
+        src="https://modelviewer.dev/shared-assets/models/Astronaut.glb"
+        alt="宇宙飛行士の3Dモデル"
+        ar
+        ar-modes="webxr scene-viewer quick-look"
+        ar-scale="auto"
+        camera-controls
+        auto-rotate
+        shadow-intensity="1">
+
+        <button slot="ar-button">
+            ARで見る
+        </button>
+
+    </model-viewer>
+
+</body>
+</html>
+
